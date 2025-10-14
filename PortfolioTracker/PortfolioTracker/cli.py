@@ -2,27 +2,30 @@ import  typer
 from typing_extensions import Annotated
 from rich import print
 from decimal import Decimal
+from api import Ticker, TickerDB
 
 app = typer.Typer(no_args_is_help=True)
 
 @app.command(name='add')
 def add_ticker(symbol: str, shares: str, cost: str):
-    ''' adding a new tricker to the portfolio '''
+    ''' adding a new ticker to the portfolio '''
+    
     print({'symbol':symbol, 'shares':shares, 'cost':cost})
+    Ticker(symbol, shares, cost)
 
 @app.command(name='trade')
 def trade_ticker(symbol: str, shares: str, price: str, type: str):
-    ''' traded a tricker  '''
+    ''' traded a ticker  '''
     print({'symbol':symbol,'type':type, 'shares':shares, 'price':price})
 
 @app.command(name='remove')
 def remove_ticker(symbol: str,):
-    ''' removing a tricker  '''
+    ''' removing a ticker  '''
     print(symbol)
 
 @app.command(name='edit')
 def edit_ticker(symbol: str, field: str, value: str,):
-    ''' editing a tricker  '''
+    ''' editing a ticker  '''
     print({'symbol':symbol,'field': field, 'value': value })
     
 app.command(name='import')
