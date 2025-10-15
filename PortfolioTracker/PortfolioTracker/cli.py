@@ -7,11 +7,11 @@ from api import Ticker, TickerDB
 app = typer.Typer(no_args_is_help=True)
 
 @app.command(name='add')
-def add_ticker(symbol: str, shares: str, cost: str):
-    ''' adding a new ticker to the portfolio '''
+def add_symbol(symbol: str):
+    ''' adding a new ticker to the portfolio but not transaction - to find the symbol first   '''
+    # find the symbol in yfinace and if it was in the yahooo finance return the result of it
+    print({'symbol':symbol})
     
-    print({'symbol':symbol, 'shares':shares, 'cost':cost})
-    Ticker(symbol, shares, cost)
 
 @app.command(name='trade')
 def trade_ticker(symbol: str, shares: str, price: str, type: str):
