@@ -1,0 +1,59 @@
+import io
+import sys
+import orjson
+import yfinance as yf
+import pandas as pd
+from rich import print as rprint
+
+class SymbolNotFoundError(Exception):
+    """Custom exception for not found symbols."""
+    pass
+
+#columns list to get the information from the yfinance what we need
+columns_list = ['symbol', 'industry', 'sector', 'longBusinessSummary', 'shortName', 'previousClose',
+    'open', 'beta', 'volume', 'averageVolume', 'marketCap', 'fiftyTwoWeekLow', 'fiftyTwoWeekHigh',
+    'dividendRate', 'dividendYield', 'payoutRatio', 'exDividendDate', 'trailingPE', 'trailingEps',
+    'enterpriseToRevenue', 'priceToBook', 'priceToSalesTrailing12Months', 'totalRevenue', 'grossProfits','profitMargins',
+    'returnOnEquity', 'debtToEquity', 'targetMedianPrice', 'averageAnalystRating', 'heldPercentInstitutions']
+
+        
+def wanted_columns(df, columns:list = columns_list):
+    ticker_info = {}
+    for i in columns:
+        ticker_info[i] = df[i].values.tolist()
+    return ticker_info
+
+def find_symbol(symbol:str ):
+    ''' find the symbol if the symbol not there give an error
+        block the error that yfinance send to terminal      '''
+    
+    stdout_backup = sys.stdout
+    stderr_backup = sys.stderr
+    sys.stdout = io.StringIO()
+    sys.stderr = io.StringIO()
+    try:
+        ticker = yf.Ticker(symbol)
+        data = ticker.info  # may trigger HTTP 404 internally
+        
+        # Restore stdout/stderr before processing further - it will catch the http error from the terminal
+        sys.stdout = stdout_backup
+        sys.stderr = stderr_backup
+
+        if not data or "shortName" not in data:
+            raise SymbolNotFoundError(f"Symbol '{symbol}' not found.")
+        
+        df = pd.json_normalize(data )
+        
+        return wanted_columns(df)
+    
+    except Exception as e:
+        # Restore stdout/stderr before raising
+        sys.stdout = stdout_backup
+        sys.stderr = stderr_backup
+
+        # Detect symbol not found inside the exception
+        if "Quote not found" in str(e) or "HTTP Error 404" in str(e):
+            raise SymbolNotFoundError(f"Symbol '{symbol}' not found.")
+        else:
+            # Re-raise clean generic error
+            raise RuntimeError(f"Unexpected error fetching '{symbol}': {e}") from None
