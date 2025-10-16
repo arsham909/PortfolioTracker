@@ -1,6 +1,6 @@
 from dataclasses import dataclass, asdict, field
-from .db import DB
-from .fetch import find_symbol
+from db import DB
+from fetch import symbol_fetch, lookup_symbol
 
 
 @dataclass
@@ -71,11 +71,29 @@ class TickerDB():
     def __init__(self):
         self._db = DB()
 
-    def search(self, ticker: Ticker):
-        if not ticker.symbol:
+    def lookup(self, query: str):
+        if not query:
             raise SymbolIsMissing
         try:
-            return find_symbol(ticker.symbol)
+            data = lookup_symbol(query)
+            return data
+        except Exception:
+            return "Can't find the symbol or query"
+
+    def search(self, symbol: str):
+        if not symbol:
+            raise SymbolIsMissing
+        try:
+            return symbol_fetch(symbol)
+        except Exception:
+            print(f'Symbol {symbol} not found.')
+
+    def add_symbol(self, ticker: Ticker):
+        ''' get the symbol from user to add to account '''
+        try:
+            result = symbol_fetch(ticker.symbol)
+            if result:
+                return f'Symbol: {ticker.symbol} added to account'
         except Exception:
             print(f'Symbol {ticker.symbol} not found.')
 
@@ -146,9 +164,3 @@ class TickerDB():
 
     def __str__(self):
         return f'{self.a}'
-
-# d = Ticker('AAPL')
-# c = TickerDB()
-# e = c.search(d)
-# if  e:
-#     print(e)
