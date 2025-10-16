@@ -1,6 +1,6 @@
 from dataclasses import dataclass, astuple, asdict, field
-from db import DB 
-from fetch import *
+from .db import DB 
+from .fetch import *
 
 @dataclass
 class Ticker:
@@ -9,7 +9,7 @@ class Ticker:
     symbol: str = None
     shares: str = None
     cost: str = None
-    type:str = field(default="buy") 
+    type:str =  field(default="buy") 
     date_created:str = None
     date_traded: str = None
     id: int = None
