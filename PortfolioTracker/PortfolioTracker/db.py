@@ -74,18 +74,5 @@ class DB:
         return self.cursor.execute(sql, (symbol,)).fetchall()
 
 
-# a = DB()
-# columns = ('symbol', 'shares', 'cost', 'type', 'date_created', 'date_traded')
-# test = ', '.join(columns)
-# tikcers = ('AAPL', '200', '100', "BUY", "10/20/2025", "10/20/2025", )
-# placecholders = ', '.join(["?" for _ in columns])
-# # print(placecholders)
-# # a.insert(columns, placeholder=placecholders, ticker=tikcers)
-# # a.update(36, columns, placeholder=placecholders, ticker=tikcers)
-# s=a.read(3, columns=test)
-# for i in s:
-#     print(i)
-
-
 if __name__ == "__main__":
     DB()
