@@ -1,5 +1,6 @@
 from dataclasses import dataclass, astuple, asdict, field
 from db import DB 
+from fetch import *
 
 @dataclass
 class Ticker:
@@ -58,6 +59,14 @@ class TickerDB():
     def __init__(self):
         self._db = DB()
     
+    def search(self, ticker: Ticker):
+        if not ticker.symbol :
+            raise SymbolIsMissing
+        try:
+            return find_symbol(ticker.symbol)
+        except Exception as e:
+            print(f'Symbol {ticker.symbol} not found.')
+
     def create(self, ticker: Ticker):
         if not ticker.symbol :
             raise SymbolIsMissing
@@ -116,4 +125,8 @@ class TickerDB():
     def __str__(self):
         return f'{self.a}'
     
-    
+# d = Ticker('AAPL')
+# c = TickerDB()
+# e = c.search(d)
+# if  e:
+#     print(e)
