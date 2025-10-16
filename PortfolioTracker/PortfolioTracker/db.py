@@ -1,7 +1,7 @@
 import sqlite3
-import os
 
 DATABASE_NAME = 'test.db'
+
 
 class DB:
     def __init__(self):
@@ -15,7 +15,7 @@ class DB:
 
     def create(self):
         ''' create portfolio table '''
-        self.cursor.execute(''' CREATE TABLE IF NOT EXISTS portfolio 
+        self.cursor.execute(''' CREATE TABLE IF NOT EXISTS portfolio
             (
                 id INTEGER PRIMARY KEY,
                 symbol TEXT,
@@ -25,44 +25,54 @@ class DB:
                 date_created TEXT,
                 date_traded TEXT
             )''')
-    
-    def insert(self, columns:tuple,  ticker:tuple,placeholder: tuple,  table:str = 'portfolio'):
+
+    def insert(self,
+               columns: tuple,
+               ticker: tuple,
+               placeholder: tuple,
+               table: str = 'portfolio'):
+
         ''' inserting a row in DB'''
         sql = f''' INSERT INTO {table} {columns} VALUES ({placeholder}) '''
-        self.cursor.execute(sql , ticker)
+        self.cursor.execute(sql, ticker)
         self.conn.commit()
         return True
-    
-    def drop(self, table: str= 'portfolio'):
+
+    def drop(self, table: str = 'portfolio'):
         self.cursor.execute(f''' DROP TABLE {table} ''')
-    
-    def delete(self, id:int, table:str = 'portfolio'):
+
+    def delete(self, id: int, table: str = 'portfolio'):
         self.cursor.execute(f''' DELETE FROM {table} WHERE id = ?''', (id, ))
         self.conn.commit()
         return True
-    
-    def update(self, id: int, columns:tuple, ticker:tuple, table:str = 'portfolio'):
+
+    def update(self,
+               id: int,
+               columns: tuple,
+               ticker: tuple,
+               table: str = 'portfolio'):
+
         ''' for updating a row in database '''
         set_clause = ', '.join([f"{col} = ?" for col in columns])
         print(set_clause)
         print(ticker)
         sql = f''' UPDATE {table} SET {set_clause} WHERE id = ?'''
         print(repr(sql))
-        self.cursor.execute(sql , ( *ticker, id, ) )
+        self.cursor.execute(sql, (*ticker, id, ))
         self.conn.commit()
         return True
-    
-    def read(self, id:int, columns:str, table:str = 'portfolio' ):
+
+    def read(self, id: int, columns: str, table: str = 'portfolio'):
         '''' for reading a row of DB'''
-        
+
         sql = f''' SELECT {columns}  FROM {table} WHERE id = ? '''
         a = self.cursor.execute(sql, (id,))
         return a.fetchone()
-    
-    def read_all(self, symbol:str, table:str = 'portfolio'):
+
+    def read_all(self, symbol: str, table: str = 'portfolio'):
         sql = f''' SELECT * FROM {table} WHERE symbol = ?'''
         return self.cursor.execute(sql, (symbol,)).fetchall()
-        
+
 
 # a = DB()
 # columns = ('symbol', 'shares', 'cost', 'type', 'date_created', 'date_traded')
@@ -79,4 +89,3 @@ class DB:
 
 if __name__ == "__main__":
     DB()
-    
