@@ -9,11 +9,23 @@ class DB:
             self.conn = sqlite3.connect(DATABASE_NAME)
             self.conn.row_factory = sqlite3.Row
             self.cursor = self.conn.cursor()
-            self.create()
+            self.create_table()
         except sqlite3.Error as e:
             print(f"error has occurred {e}")
 
-    def create(self):
+    # def create_accounts(self):
+    #     ''' create accounts  table '''
+
+    #     self.cursor.execute(''' CREATE TABLE IF NOT EXISTS accounts
+    #         (
+    #             id INTEGER PRIMARY KEY,
+    #             accounts TEXT,
+    #             holdings TEXT,
+    #             total TEXT,
+    #             all_time TEXT
+    #         )''')
+
+    def create_table(self):
         ''' create portfolio table '''
         self.cursor.execute(''' CREATE TABLE IF NOT EXISTS portfolio
             (
