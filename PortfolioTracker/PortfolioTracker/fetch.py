@@ -1,9 +1,8 @@
 import io
 import sys
-# import orjson
 import yfinance as yf
 import pandas as pd
-# from rich import print as rprint
+from typing import List
 
 
 class SymbolNotFoundError(Exception):
@@ -35,6 +34,14 @@ def wanted_columns(df, columns: list = columns_list):
     return ticker_info
 
 
+def convert_to_dict(data, col: List = columns_list):
+    '''convert hte data to string and dictionary '''
+    result = {}
+    for i in col:
+        result[i] = str(data.get(f"{i}", None))
+    return result
+
+
 def symbol_fetch(symbol: str):
     ''' find the symbol if the symbol not there give an error
         block the error that yfinance send to terminal      '''
@@ -54,9 +61,7 @@ def symbol_fetch(symbol: str):
 
         if not data or "shortName" not in data:
             raise SymbolNotFoundError(f"Symbol '{symbol}' not found.")
-
-        df = pd.json_normalize(data)
-        return wanted_columns(df)
+        return convert_to_dict(data)
 
     except Exception as e:
         # Restore stdout/stderr before raising
