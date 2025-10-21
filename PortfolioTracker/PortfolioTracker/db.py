@@ -13,17 +13,45 @@ class DB:
         except sqlite3.Error as e:
             print(f"error has occurred {e}")
 
-    # def create_accounts(self):
-    #     ''' create accounts  table '''
+    def creat_symbols_table(self):
+        '''' create symbols list table to save the symbols data '''
+        self.cursor.execute(''' CREATE TABLE IF NOT EXISTS symbols
+                            (
+                                id INTEGER PRIMARY KEY,
+                                symbol TEXT,
+                                industry TEXT,
+                                sector TEXT,
+                                shortName TEXT,
+                                previousClose TEXT,
+                                open TEXT,
+                                beta TEXT,
+                                volume TEXT,
+                                averageVolume TEXT,
+                                marketCap   TEXT,
+                                fiftyTwoWeekLow TEXT,
+                                fiftyTwoWeekHigh TEXT,
+                                dividendRate TEXT,
+                                dividendYield TEXT,
+                                payoutRatio TEXT,
+                                exDividendDate  TEXT,
+                                trailingPE TEXT,
+                                trailingEps TEXT,
+                                enterpriseToRevenue TEXT,
+                                priceToBook TEXT,
+                                priceToSalesTrailing12Months TEXT,
+                            )''')
 
-    #     self.cursor.execute(''' CREATE TABLE IF NOT EXISTS accounts
-    #         (
-    #             id INTEGER PRIMARY KEY,
-    #             accounts TEXT,
-    #             holdings TEXT,
-    #             total TEXT,
-    #             all_time TEXT
-    #         )''')
+    def create_accounts(self):
+        ''' create accounts  table '''
+
+        self.cursor.execute(''' CREATE TABLE IF NOT EXISTS accounts
+            (
+                id INTEGER PRIMARY KEY,
+                name TEXT,
+                holdings INTEGER,
+                total TEXT,
+                return TEXT
+            )''')
 
     def create_table(self):
         ''' create portfolio table '''
@@ -34,18 +62,19 @@ class DB:
                 shares TEXT,
                 cost TEXT,
                 type TEXT,
-                date_created TEXT,
                 date_traded TEXT
             )''')
 
-    def insert(self,
-               columns: tuple,
-               ticker: tuple,
-               placeholder: tuple,
-               table: str = 'portfolio'):
+    def insert_ticker(
+        self,
+        columns: tuple,
+        ticker: tuple,
+        table: str = 'portfolio'
+    ):
 
         ''' inserting a row in DB'''
-        sql = f''' INSERT INTO {table} {columns} VALUES ({placeholder}) '''
+        plc = ', '.join(['?' for _ in ticker])
+        sql = f''' INSERT INTO {table} {columns} VALUES ({plc}) '''
         self.cursor.execute(sql, ticker)
         self.conn.commit()
         return True

@@ -1,4 +1,5 @@
 from dataclasses import dataclass, asdict, field
+from datetime import datetime
 from db import DB
 from fetch import symbol_fetch, lookup_symbol
 
@@ -104,8 +105,14 @@ class TickerDB():
             raise CostIsMissing
         elif not ticker.shares:
             raise SharesIsMissing
+        elif ticker.date_created is not None:
+            col, val = ticker.provide_fields()
+            self._db.insert(columns=col, ticker=val)
+            return print('added')
         else:
-            self._db.insert(ticker.to_tuple())
+            ticker.date_created = datetime.now()
+            col, val = ticker.provide_fields()
+            self._db.insert(columns=col, ticker=val)
             return print('added')
 
     def list_all(self, symbol: str, table: tuple = ('portfolio',)):
@@ -164,3 +171,12 @@ class TickerDB():
 
     def __str__(self):
         return f'{self.a}'
+
+# d = TickerDB()
+
+# s = d.lookup('apple')
+# print(s)
+
+
+if __name__ == "__main__":
+    TickerDB()

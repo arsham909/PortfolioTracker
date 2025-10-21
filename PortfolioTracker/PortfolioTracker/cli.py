@@ -51,6 +51,9 @@ def search_symbol(symbol: str):
 @app.command(name='trade')
 def trade_ticker(symbol: str, shares: str, price: str, type: str):
     ''' traded a ticker  '''
+    a = ['AAPL', 'GOOG', 'TSLA', 'META']
+    if symbol.upper() in a:
+        print('yes')
     print({'symbol': symbol, 'type': type, 'shares': shares, 'price': price})
 
 
