@@ -19,7 +19,8 @@ columns_list = [
     'trailingEps', 'enterpriseToRevenue', 'priceToBook',
     'totalRevenue', 'grossProfits', 'profitMargins', 'returnOnEquity',
     'debtToEquity', 'targetMedianPrice', 'averageAnalystRating',
-    'heldPercentInstitutions', 'priceToSalesTrailing12Months'
+    'heldPercentInstitutions', 'priceToSalesTrailing12Months',
+    'dayLow', 'dayHigh', 'fullExchangeName'
     ]
 
 lookup_list = [
@@ -54,7 +55,7 @@ def symbol_fetch(symbol: str):
         ticker = yf.Ticker(symbol)
         data = ticker.info  # may trigger HTTP 404 internally
 
-        # Restore stdout/stderr before processing further -
+        # Restore stdout/stderr before processing further
         # it will catch the http error from the terminal
         sys.stdout = stdout_backup
         sys.stderr = stderr_backup
