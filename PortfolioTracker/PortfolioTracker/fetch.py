@@ -20,7 +20,7 @@ columns_list = [
     'totalRevenue', 'grossProfits', 'profitMargins', 'returnOnEquity',
     'debtToEquity', 'targetMedianPrice', 'averageAnalystRating',
     'heldPercentInstitutions', 'priceToSalesTrailing12Months',
-    'dayLow', 'dayHigh', 'fullExchangeName'
+    'dayLow', 'dayHigh', 'fullExchangeName', 'regularMarketPrice'
     ]
 
 lookup_list = [
