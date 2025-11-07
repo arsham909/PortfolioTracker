@@ -93,13 +93,21 @@ SELECT
     s.name,
     s.sector,
     s.industry,
-    p.close AS last_close,
-    f.trailing_pe,
-    f.trailing_eps,
-    f.price_to_book,
+    s.market_cap,
+    s.beta,
+    s.exchange,
+    pr.close AS last_close,
+    pr.open,
+    pr.low,
+    pr.high,
+    f.trailing_pe AS pe,
+    f.trailing_eps As EPS,
+    pr.fifty_two_weeks_low ,
+    pr.fifty_two_weeks_high ,
+    pr.average_volume,
     d.dividend_yield
 FROM symbols s
-LEFT JOIN pricing p ON s.symbol = p.symbol
+LEFT JOIN pricing pr ON s.symbol = pr.symbol
 LEFT JOIN financials f ON s.symbol = f.symbol
 LEFT JOIN dividends d ON s.symbol = d.symbol;
 
