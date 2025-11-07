@@ -15,11 +15,16 @@ def get_con():
         db.close()
 
 
-
-
-
-
-
+def insert_values(model_instance):
+    output = {}
+    data = model_instance.model_dump()
+    fields = list(data.keys())
+    output["placeholders"] = ", ".join(["?"] * len(fields))
+    output["columns"] = ', '.join(fields)
+    output["values"] = tuple(data.values())
+    output["data"] = data
+    output["fields"] = fields
+    return output
 
 
 class DuckdbManager:
