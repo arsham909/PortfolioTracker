@@ -39,7 +39,45 @@ class DuckdbManager:
         with open(f'{tables_name}', 'r') as f:
             self._db.execute(f.read())
 
+    def add_symbol(self, table_name: str, model_instance):
+        output = insert_values(model_instance)
+        query = f'''INSERT INTO {table_name} ({output['columns']}) VALUES
+        ({output['placeholders']}) '''
+        self._db.execute(query, output["values"])
+        return True
 
-if __name__ == "__main__":
-    
-    DuckdbManager()
+    def update_symbol(
+        self,
+        table_name: str,
+        model_instance,
+        key_field: str = 'symbol'
+    ):
+        """ updating the fields """
+        data = model_instance.model_dump()
+        if key_field not in data:
+            raise ValueError(f"{key_field} is not in data")
+        key_value = data.pop(key_field)
+        clause = ", ".join([f"{field} = ?" for field in data.keys()])
+        values = list(data.values())
+        values.append(key_value)
+        query = f"""UPDATE {table_name} SET {clause} WHERE {key_field} = ?"""
+        self._db.execute(query, tuple(values))
+
+    def insert_trade(self, model_instance,):
+        """ inserting trade into the table """
+        output = insert_values(model_instance)
+        query = f""" INSERT INTO portfolio ({output['columns']})
+        VALUES ({output['placeholders']})"""
+        self._db.execute(query, output['values'])
+        return True
+
+    def fetch_all_from_portfolio(self):
+        """ fetchall the items from portfolio """
+        query = "SELECT * FROM portfolio"
+        result = self._db.execute(query)
+        return result.df()
+
+
+DuckdbManager()
+# if __name__ == "__main__":
+#     DuckdbManager()
