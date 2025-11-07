@@ -1,11 +1,27 @@
 from dataclasses import dataclass, asdict, field
-from db import DB
+from typing import List
 from fetch import symbol_fetch, lookup_symbol
+from connect_duckdb import DuckdbManager
+from pydantic import ValidationError
+
+# from output import print_func
+from models import (
+    UserInputModel,
+    UserdeleteModel,
+    SymbolModel,
+    PricingModel,
+    AccountModel,
+    DividendModel,
+    PortfolioModel,
+    FinancialsModel,
+)
+import pandas as pd
 
 
 @dataclass
 class Ticker:
-    '''Ticker class for making the ticker'''
+    """Ticker class for making the ticker"""
+
     symbol: str = None
     shares: str = None
     cost: str = None
@@ -18,17 +34,20 @@ class Ticker:
         return asdict(self)
 
     def to_tuple(self):
-        return tuple(v for k, v in asdict(self).items() if k != 'id')
+        return tuple(v for k, v in asdict(self).items() if k != "id")
 
     def provide_fields(self):
-        data = {k: v for k, v in asdict(self).items()
-                if k != 'id' and v is not None}
+        data = {k: v for k, v in asdict(self).items() if k != "id" and v is not None}
         col = tuple(data.keys())
         val = tuple(data.values())
         return col, val
 
 
 class SymbolIsMissing(Exception):
+    pass
+
+
+class SymbolNotAdded(Exception):
     pass
 
 
@@ -56,20 +75,37 @@ class TableWrong(Exception):
     pass
 
 
-tables = ('portfolio',)
-portfl_clmn = ('symbol', 'shares', 'cost',
-               'type', 'date_created', 'date_traded')
+tables = ("portfolio",)
+portfl_clmn = ("symbol", "shares", "cost", "type", "date_created", "date_traded")
+a = ["AAPL", "GOOG", "TSLA", "META"]
 
 
 def val_tbl_clm(first: list, second: list):
-    ''' check if all the columns and table is correct from user data'''
+    """check if all the columns and table is correct from user data"""
     # print(set(second), set(first))
     return set(second).issubset(set(first))
 
 
-class TickerDB():
+class TickerDB:
+    a = ["GOOG", "TSLA", "META"]
+    acc = ["TFSA", "FHSA"]
+    maps = {
+        "symbols": "SymbolModel",
+        "pricing": "PricingModel",
+        "financials": "FinancialsModel",
+        "dividends": "DividendModel",
+        "portfolio": "PortfolioModel",
+    }
+
     def __init__(self):
-        self._db = DB()
+        # self._db = DB()
+        self._db = DuckdbManager()
+        self._symbols = self.get_added_symbol()
+        print(self._symbols)
+
+    def get_added_symbol(self) -> List:
+        """get all the symbol added in symbol table"""
+        return self._db.get_all_symbols()
 
     def lookup(self, query: str):
         if not query:
@@ -86,43 +122,65 @@ class TickerDB():
         try:
             return symbol_fetch(symbol)
         except Exception:
-            print(f'Symbol {symbol} not found.')
+            return f"Symbol {symbol} not found."
 
-    def add_symbol(self, ticker: Ticker):
-        ''' get the symbol from user to add to account '''
+    def add_symbol(self, symbol: str):
+        """get the symbol from user to add to account"""
+        if symbol.upper() in self._symbols:
+            return f"Symbol: {symbol} is added. "
         try:
-            result = symbol_fetch(ticker.symbol)
-            if result:
-                return f'Symbol: {ticker.symbol} added to account'
+            result = symbol_fetch(symbol)
         except Exception:
-            print(f'Symbol {ticker.symbol} not found.')
+            return f"Symbol {symbol} not found"
+        self._db.add_symbol("symbols", SymbolModel(**result))
+        self._db.add_symbol("pricing", PricingModel(**result))
+        self._db.add_symbol("financials", FinancialsModel(**result))
+        self._db.add_symbol("dividends", DividendModel(**result))
+        return f"Symbol: {symbol} added."
 
-    def create(self, ticker: Ticker):
-        if not ticker.symbol:
-            raise SymbolIsMissing
-        elif not ticker.cost:
-            raise CostIsMissing
-        elif not ticker.shares:
-            raise SharesIsMissing
-        else:
-            self._db.insert(ticker.to_tuple())
-            return print('added')
+    def update_all_symbols(self, symbols: List = None):
+        if symbols:
+            symbols = [i.upper() for i in symbols]
+            if missing_symbols := set(symbols) - set(self._symbols):
+                missing_symbols = ", ".join(missing_symbols)
+                return f"({missing_symbols}) not added!"
+        symbols = self._symbols
+        for symbol in symbols:
+            result = symbol_fetch(symbol)
+            self._db.update_symbol("symbols", SymbolModel(**result))
+            self._db.update_symbol("pricing", PricingModel(**result))
+            self._db.update_symbol("financials", FinancialsModel(**result))
+            self._db.update_symbol("dividends", DividendModel(**result))
+        symbols = ", ".join(symbols)
+        return f"All symbols ({symbols}) updated!"
 
-    def list_all(self, symbol: str, table: tuple = ('portfolio',)):
-        ''' fetchall  of the datas from table '''
-        if val_tbl_clm(tables, table):
-            self.a = self._db.read_all(symbol, table[0])
+    def trade(self, symbol: str, cost: str, shares: str, type: str, date: str = None):
+        """user trade will be evaluat first in models and save in databse"""
+        if symbol.upper() not in self._symbols:
+            raise SymbolNotAdded
+        try:
+            user_trade = UserInputModel(
+                symbol=symbol, cost=cost, shares=shares, type=type, date_traded=date
+            )
+        except ValidationError:
+            print(f"Invalid date format '{date}'. Expected format: YYYY-MM-DD")
         else:
-            self.a = self._db.read_all(symbol)
-        return self.a
+            self._db.insert_trade(user_trade)
+            return user_trade.model_dump()
+        print("Failed to add the trade")
+
+    def list_all_portfolio(self):
+        """fetchall  of the datas from portfolio table"""
+        user = self._db.fetch_all_from_portfolio()
+        return user
 
     def read(
         self,
         id: int = None,
         columns: tuple = portfl_clmn,
-        table: tuple = ('portfolio', )
+        table: tuple = ("portfolio",),
     ):
-        ''' fetch row by id and differnet columns, table and validate them'''
+        """fetch row by id and differnet columns, table and validate them"""
 
         if id is None:
             raise IdIsMissing
@@ -131,16 +189,12 @@ class TickerDB():
         if not val_tbl_clm(tables, table):
             raise TableWrong
         else:
-            a = ', '.join(columns)
+            a = ", ".join(columns)
             row = self._db.read(id, a, table[0])
             return row
 
     def edit(
-        self,
-        id: int,
-        columns: tuple,
-        ticker: tuple,
-        table: tuple = ('portfolio',)
+        self, id: int, columns: tuple, ticker: tuple, table: tuple = ("portfolio",)
     ):
 
         if not val_tbl_clm(portfl_clmn, columns):
@@ -153,14 +207,16 @@ class TickerDB():
             self._db.update(id, columns, ticker=ticker, table=table[0])
             return True
 
-    def delete(self, id, table: tuple = ('portfolio',)):
-        if id is None:
-            raise IdIsMissing
-        if not val_tbl_clm(tables, table):
-            raise TableWrong
-        else:
-            if self._db.delete(id, table[0]):
-                return 'deleted'
+    def delete(self, id, symbol: str):
+        row = UserdeleteModel(symbol=symbol, id=id)
+        if row:
+            data = self._db.delete(row.id, row.symbol)
+            return data
 
     def __str__(self):
-        return f'{self.a}'
+        return f"{self._symbols}"
+
+
+d = TickerDB()
+# d.add_symbol('AMZN')
+# print(d.list_all_portfolio())
