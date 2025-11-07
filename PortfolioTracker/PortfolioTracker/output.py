@@ -187,3 +187,24 @@ def trade_deleted(data):
     print(table, file=out)
     print(out.getvalue())
     print("Trade DELETED !")
+
+
+def ticker_show(data: pd.DataFrame):
+    """show the ticker added"""
+    table = Table(box=box.SIMPLE_HEAVY)
+    table.add_column("Symbol")
+    table.add_column("Cost")
+    table.add_column("shares")
+    table.add_column("type")
+    table.add_column("Date")
+    for index, row in data.iterrows():
+        table.add_row(
+                row["symbol"],
+                str(row["cost"]),
+                str(row["shares"]),
+                row["type"],
+                datetime.strftime(row["date_traded"], "%d/%m/%Y"),
+            )
+    out = StringIO()
+    print(table, file=out)
+    print(out.getvalue())
