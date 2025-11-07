@@ -7,6 +7,7 @@ from rich import box
 from rich import print
 from io import StringIO
 from datetime import datetime
+import pandas as pd
 
 
 def create_stock_layout(data):
@@ -145,7 +146,7 @@ def stock_lookup_output(data):
     print(out.getvalue())
 
 
-def tricker_traded(data):
+def ticker_traded(row):
     """show the ticker added"""
     table = Table(box=box.SIMPLE_HEAVY)
     table.add_column("Symbol")
@@ -153,13 +154,12 @@ def tricker_traded(data):
     table.add_column("shares")
     table.add_column("type")
     table.add_column("Date")
-    for row in data.values():
-        table.add_row(
+    table.add_row(
             row["symbol"],
-            row["cost"],
-            row["shares"],
+            str(row["cost"]),
+            str(row["shares"]),
             row["type"],
-            datetime.strftime(row["date"]),
+            str(row["date_traded"]),
         )
     out = StringIO()
     print(table, file=out)
