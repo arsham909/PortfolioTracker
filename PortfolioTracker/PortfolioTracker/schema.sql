@@ -112,12 +112,31 @@ LEFT JOIN financials f ON s.symbol = f.symbol
 LEFT JOIN dividends d ON s.symbol = d.symbol;
 
 CREATE VIEW IF NOT EXISTS portfolio_summary AS
-SELECT 
-    a.name AS account_name,
+SELECT
     p.symbol,
-    SUM(p.shares) AS total_shares,
-    SUM(p.cost) AS total_cost
-FROM portfolio p
-JOIN accounts a ON a.id = p.account_id
-GROUP BY a.name, p.symbol;
-
+    pr.price AS current_price,
+    pr.close,
+    --Total Shares Held (Buy - Sell)
+    SUM(CASE WHEN p.type = 'sell' THEN p.shares * -1 ELSE p.shares END) AS total_shares_held, 
+    SUM(CASE WHEN p.type = 'buy' THEN p.shares * p.cost ELSE 0 END) AS total_buy_cost,
+    total_buy_cost / NULLIF(total_shares_held, 0) AS ac_share,
+    --Total Cost (Investment for shares currently held)
+    ac_share * total_shares_held AS total_cost,
+    --Market Value
+    total_shares_held * pr.price AS market_value,
+    -- day gain unrealize 
+    total_shares_held * (current_price - pr.close) AS day_gain_UNRL,
+    -- day gain unrealize (%)
+    day_gain_UNRL / pr.close * 100 AS day_gain_UNRLp,
+    -- total gain unrealize 
+    market_value - total_cost AS total_gain_UNRL,
+    -- total gain unrealize (%)
+    total_gain_UNRL / total_cost * 100 AS total_gain_UNRLp,
+FROM 
+    portfolio p
+LEFT JOIN 
+    pricing pr ON p.symbol = pr.symbol
+GROUP BY 
+    p.symbol,
+    pr.close,
+    pr.price;
