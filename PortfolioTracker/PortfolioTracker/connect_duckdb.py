@@ -1,7 +1,4 @@
 import duckdb
-import pandas as pd
-from typing import Type, List
-from pydantic import BaseModel
 from contextlib import contextmanager
 
 
@@ -31,6 +28,11 @@ class DuckdbManager:
         ''' create the database and the tables '''
         self._db = duckdb.connect(name)
         self.create_tables()
+
+    def get_all_symbols(self):
+        ''' get all the symbols '''
+        result = self._db.execute('SELECT symbol FROM symbols ').fetchall()
+        return [row[0] for row in result]
 
     def create_tables(self, tables_name: str = TABLES_NAME):
         ''' create the tables '''
