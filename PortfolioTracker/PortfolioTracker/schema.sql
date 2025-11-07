@@ -74,15 +74,14 @@ CREATE TABLE IF NOT EXISTS dividends (
 
 -- Portfolio: trades and positions
 -- -----------------------------
+CREATE SEQUENCE my_id_seq START 1;
 CREATE TABLE IF NOT EXISTS portfolio (
-    id              INTEGER,
-    account_id      INTEGER,
-    symbol          TEXT,
-    shares          NUMERIC(20, 10),
-    cost            NUMERIC(20, 10),
-    type            TEXT,
-    date_traded     DATE,
-    FOREIGN KEY(account_id) REFERENCES accounts(id),
+    id              INTEGER PRIMARY KEY DEFAULT nextval('my_id_seq'),
+    symbol          TEXT NOT NULL,
+    shares          NUMERIC(20, 10) NOT NULL,
+    cost            NUMERIC(20, 10) NOT NULL,
+    type            TEXT NOT NULL,
+    date_traded     DATE NOT NULL,
     FOREIGN KEY(symbol) REFERENCES symbols(symbol)
 );
 
