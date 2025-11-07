@@ -69,13 +69,13 @@ CREATE TABLE IF NOT EXISTS dividends (
 
 --  Accounts: user-level tracking
 
-CREATE TABLE IF NOT EXISTS accounts (
-    id          INTEGER PRIMARY KEY,
-    name        TEXT,
-    holdings    NUMERIC(20, 10),
-    total       NUMERIC(20, 10),
-    returns     DOUBLE
-);
+-- CREATE TABLE IF NOT EXISTS accounts (
+--     id          INTEGER PRIMARY KEY,
+--     name        TEXT,
+--     holdings    NUMERIC(20, 10),
+--     total       NUMERIC(20, 10),
+--     returns     DOUBLE
+-- );
 
 -- Portfolio: trades and positions
 -- -----------------------------
