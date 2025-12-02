@@ -130,12 +130,17 @@ class TickerDB:
             return f"Symbol: {symbol} is added. "
         try:
             result = symbol_fetch(symbol)
+            symbol_model = SymbolModel(**result)
+            pricing_model = PricingModel(**result)
+            financial_model = FinancialsModel(**result)
+            dividend_model = DividendModel(**result)
         except Exception:
             return f"Symbol {symbol} not found"
-        self._db.add_symbol("symbols", SymbolModel(**result))
-        self._db.add_symbol("pricing", PricingModel(**result))
-        self._db.add_symbol("financials", FinancialsModel(**result))
-        self._db.add_symbol("dividends", DividendModel(**result))
+        else:
+            self._db.add_symbol("symbols", symbol_model)
+            self._db.add_symbol("pricing", pricing_model)
+            self._db.add_symbol("financials", financial_model)
+            self._db.add_symbol("dividends", dividend_model)
         return f"Symbol: {symbol} added."
 
     def update_all_symbols(self, symbols: List = None):
@@ -160,8 +165,8 @@ class TickerDB:
             raise SymbolNotAdded
         try:
             user_trade = UserInputModel(
-                symbol=symbol, cost=cost, shares=shares, type=type, date_traded=date
-            )
+                symbol=symbol, cost=cost, shares=shares, type=type,
+                date_traded=date)
         except ValidationError:
             print(f"Invalid date format '{date}'. Expected format: YYYY-MM-DD")
         else:
@@ -173,6 +178,13 @@ class TickerDB:
         """fetchall  of the datas from portfolio table"""
         user = self._db.fetch_all_from_portfolio()
         return user
+
+    def fetch_company_summery(self):
+        """ fetch comapny/stcok summery """
+        company = self._db.fetch_company_summery()
+        return company
+
+    
 
     def read(
         self,
@@ -218,5 +230,6 @@ class TickerDB:
 
 
 d = TickerDB()
+d.fetch_company_summery()
 # d.add_symbol('AMZN')
 # print(d.list_all_portfolio())

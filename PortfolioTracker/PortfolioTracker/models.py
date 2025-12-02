@@ -23,9 +23,9 @@ class PricingModel(BaseModel):
     """Daily or historical price data, mapping to the 'pricing' table."""
 
     symbol: str = Field(..., description="Foreign Key to symbols table")
-    date_update: datetime = Field(
-        default_factory=datetime, description="Date of the price data"
-    )
+    # date_update: datetime = Field(
+    #     default_factory=datetime, description="Date of the price data"
+    # )
     price: Decimal = Field(None, alias="regularMarketPrice")
     open: Decimal = Field(None)
     close: Decimal = Field(alias="previousClose")
@@ -68,6 +68,16 @@ class DividendModel(BaseModel):
     dividend_rate: Union[Decimal, None, str] = Field(None, alias="dividendRate")
     dividend_yield: Union[Decimal, None, str] = Field(None, alias="dividendYield")
     ex_dividend_date: Optional[_date] = Field(None, alias="exDividendDate")
+    
+    @field_validator("dividend_rate", "dividend_yield", mode="before")
+    @classmethod
+    def convert_none_to_zero(cls, value):
+        if value in (None, "", "None", "nan", "NaN"):
+            return Decimal("0")
+        try:
+            return Decimal(str(value))
+        except Exception:
+            return Decimal("0")
 
     @field_validator("ex_dividend_date", mode="before")
     def parse_date(cls, v):

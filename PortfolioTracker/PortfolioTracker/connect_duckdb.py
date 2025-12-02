@@ -32,7 +32,7 @@ class DuckdbManager:
     def __init__(self, name: str = DATABASE):
         ''' create the database and the tables '''
         self._db = duckdb.connect(name)
-        self.create_tables()
+        # self.create_tables()
 
     def get_all_symbols(self):
         ''' get all the symbols '''
@@ -76,6 +76,18 @@ class DuckdbManager:
         self._db.execute(query, output['values'])
         return True
 
+    def fetch_company_summery(self):
+        """ fetch company overview view """
+        query = "SELECT * FROM company_overview"
+        result = self._db.execute(query)
+        return result.df()
+
+    def fetch_portfolio_summery(self):
+        """ fetch portfolio summery """
+        query = " SELECT * FROM portfolio_summary "
+        result = self._db.execute(query)
+        return result.df()
+
     def fetch_all_from_portfolio(self):
         """ fetchall the items from portfolio """
         query = "SELECT * FROM portfolio"
@@ -83,6 +95,7 @@ class DuckdbManager:
         return result.df()
 
 
-DuckdbManager()
+d = DuckdbManager()
+# print(d.fetch_portfolio_summery())
 # if __name__ == "__main__":
 #     DuckdbManager()
